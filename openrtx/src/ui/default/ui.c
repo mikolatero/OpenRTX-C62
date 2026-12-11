@@ -614,6 +614,11 @@ static bool _ui_freq_check_limits(freq_t freq)
            freq <= (hwinfo->uhf_maxFreq * 1000000))
         valid = true;
     }
+#if defined(CONFIG_RX_ONLY_MIN_FREQ) && defined(CONFIG_RX_ONLY_MAX_FREQ)
+    /* Accept simplex tuning here; the RTX task enforces the TX lockout. */
+    if ((freq >= CONFIG_RX_ONLY_MIN_FREQ) && (freq <= CONFIG_RX_ONLY_MAX_FREQ))
+        valid = true;
+#endif
     return valid;
 }
 

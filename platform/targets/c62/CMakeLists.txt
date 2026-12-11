@@ -182,7 +182,14 @@ target_include_directories(app
     ${OPENRTX_ROOT}/platform/targets/c62
 )
 
-target_compile_definitions(app PRIVATE PLATFORM_C62)
+# Additional tuning range accepted by the UI, with TX locked by the RTX task.
+# BK4819 coverage: https://www.bekencorp.com/en/goods/detail/cid/50.html
+# The C62 RF front-end sensitivity in this range requires hardware testing.
+target_compile_definitions(app PRIVATE
+  PLATFORM_C62
+  CONFIG_RX_ONLY_MIN_FREQ=380000000
+  CONFIG_RX_ONLY_MAX_FREQ=399999999
+)
 
 #
 # DSP firmware, flashed separately at 0x100000 (dsp_firmware partition). The

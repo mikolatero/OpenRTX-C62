@@ -118,6 +118,12 @@ void rtx_task()
     }
 
     if (reconfigure) {
+#if defined(CONFIG_RX_ONLY_MIN_FREQ) && defined(CONFIG_RX_ONLY_MAX_FREQ)
+        /* Also protect simplex channels and configurations from remote input. */
+        if ((rtxStatus.txFrequency >= CONFIG_RX_ONLY_MIN_FREQ)
+            && (rtxStatus.txFrequency <= CONFIG_RX_ONLY_MAX_FREQ))
+            rtxStatus.txDisable = 1;
+#endif
         // Hard lockout implies PTT gate: enforce consistency in the RTX thread.
         if (rtxStatus.txDisable)
             rtxStatus.pttDisable = 1;

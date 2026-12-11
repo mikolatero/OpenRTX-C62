@@ -19,6 +19,20 @@ their SHA-256 sums and `FLASHING.txt`. Flash them as in section 2.
 Builds of other branches and pull requests are in the `openrtx-c62` artifact
 of their run (a GitHub account is needed to download artifacts).
 
+## Receive-only extension
+
+This fork accepts 380 MHz up to (but not including) 400 MHz in addition to
+its original tuning bands. Simplex entries such as RX = TX = 390 MHz are
+accepted, but the RTX task locks transmission whenever the configured TX
+frequency is in the additional range, in every operating mode. Existing
+channel TX lockouts remain effective. A split channel with RX in the added
+range and TX in an original band can still transmit on its TX frequency.
+
+The original hardware band information remains 400-480 MHz for UHF.
+The BK4819 supports the added frequencies according to
+[Beken](https://www.bekencorp.com/en/goods/detail/cid/50.html), but reception
+sensitivity with the C62 filters and antenna must be verified on hardware.
+
 ## 1. Build with Docker
 
 You only need Docker and git. The image holds the toolchain (Zephyr SDK
@@ -38,6 +52,16 @@ docker build -t openrtx-c62 OpenRTX/scripts/c62
 # Build the firmware. The first run downloads the Zephyr fork (~1.5 min).
 docker run --rm -it --user "$(id -u):$(id -g)" \
     -v "$PWD":/work openrtx-c62
+```
+
+If your checkout has another name (for example `OpenRTX-C62`), run from
+inside that checkout instead. A Docker volume keeps Zephyr and its modules
+between builds, while the firmware output stays in the checkout:
+
+```bash
+docker build -t openrtx-c62 scripts/c62
+docker run --rm -it -v openrtx-c62-west:/work \
+    -v "$PWD":/work/OpenRTX openrtx-c62
 ```
 
 The outputs are:
